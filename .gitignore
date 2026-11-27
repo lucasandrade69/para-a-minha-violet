@@ -1,0 +1,9 @@
+# Originais em alta resolução e formatos HEIC (não precisam subir para o GitHub Pages)
+fotos/
+
+# Arquivos temporários do sistema operacional
+Thumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+*.log

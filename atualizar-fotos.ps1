@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 #  atualizar-fotos.ps1
 #  Lê todas as fotos da pasta "fotos", descobre a data de cada uma,
 #  gera versões leves para o site (fotos-web) e cria o arquivo
@@ -93,10 +93,14 @@ foreach ($f in $arquivos) {
   if (-not $data) { $fonteData = 'nenhuma' }
 
   try {
-    if (-not (Test-Path $mini) -or (Get-Item $mini).LastWriteTime -lt $f.LastWriteTime) {
+    $itemMini = Get-Item $mini -ErrorAction SilentlyContinue
+    if ($itemMini -and $itemMini.Name -cne "$id.jpg") { Remove-Item -LiteralPath $itemMini.FullName -Force; $itemMini = $null }
+    if (-not $itemMini -or $itemMini.LastWriteTime -le $f.LastWriteTime -or $itemMini.Length -eq $f.Length) {
       Salvar-Jpeg $f.FullName $mini $TAM_MINI $info.Orientacao
     }
-    if (-not (Test-Path $grande) -or (Get-Item $grande).LastWriteTime -lt $f.LastWriteTime) {
+    $itemGrande = Get-Item $grande -ErrorAction SilentlyContinue
+    if ($itemGrande -and $itemGrande.Name -cne "$id.jpg") { Remove-Item -LiteralPath $itemGrande.FullName -Force; $itemGrande = $null }
+    if (-not $itemGrande -or $itemGrande.LastWriteTime -le $f.LastWriteTime -or $itemGrande.Length -eq $f.Length) {
       Salvar-Jpeg $f.FullName $grande $TAM_GRANDE $info.Orientacao
     }
   } catch {
@@ -112,9 +116,9 @@ foreach ($f in $arquivos) {
   }
 }
 
-# remove versões de fotos que não existem mais
+# remove versões de fotos que não existem mais ou que não sejam .jpg minúsculo
 $ids = $lista.id
-Get-ChildItem $pMini, $pGrande -File | Where-Object { $ids -notcontains $_.BaseName } | Remove-Item -Force
+Get-ChildItem $pMini, $pGrande -File | Where-Object { $ids -notcontains $_.BaseName -or $_.Extension -cne '.jpg' } | Remove-Item -Force
 
 # ordena por data (do primeiro ao último), deixando fotos sem data depois e 20240601_153650 por último em destaque
 $lista = @(
