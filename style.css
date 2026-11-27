@@ -115,35 +115,12 @@ h2,
 
 .borboleta-rastro {
   position: fixed;
-  left: 0;
-  top: 0;
   pointer-events: none;
   user-select: none;
   line-height: 1;
-  will-change: transform, opacity;
-  animation: voarBorboleta var(--duracao, 950ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes voarBorboleta {
-  0% {
-    opacity: 0.95;
-    transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(0.55) rotate(var(--rot));
-  }
-  35% {
-    opacity: 1;
-    transform: translate(calc(var(--x) - 50% + var(--dx) * 0.35), calc(var(--y) - 50% + var(--dy) * 0.35))
-      scale(var(--escala), calc(var(--escala) * 0.85)) rotate(calc(var(--rot) + var(--giro) * 0.4));
-  }
-  70% {
-    opacity: 0.8;
-    transform: translate(calc(var(--x) - 50% + var(--dx) * 0.72), calc(var(--y) - 50% + var(--dy) * 0.72))
-      scale(calc(var(--escala) * 0.92)) rotate(calc(var(--rot) + var(--giro) * 0.8));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(var(--x) - 50% + var(--dx)), calc(var(--y) - 50% + var(--dy)))
-      scale(0.35) rotate(calc(var(--rot) + var(--giro)));
-  }
+  transition:
+    transform var(--duracao, 900ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--duracao, 900ms) ease-out;
 }
 
 /* ---------- TELA DE ENTRADA ---------- */
@@ -1873,12 +1850,8 @@ footer {
   .cadeado,
   .seta,
   .transicao-icone,
-  .borboleta-rastro,
   #musica {
     animation: none;
-  }
-  #rastroBorboletas {
-    display: none;
   }
   .pagina,
   .transicao-pagina,

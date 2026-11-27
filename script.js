@@ -892,13 +892,16 @@ function explosaoCoracoes(x, y, qtd) {
 // corações ao tocar em qualquer lugar da página (e retoma música se bloqueada antes do onReady)
 document.addEventListener('click', e => {
   tentarRetomarNoGesto();
+  if ((e.clientX > 0 || e.clientY > 0) && Date.now() - ultimoToqueTapMs > 400) {
+    explosaoBorboletas(e.clientX, e.clientY, 3);
+  }
   if ($('#conteudo').classList.contains('visivel') && !e.target.closest('button, .pote, .polaroid, .envelope, a')) {
     explosaoCoracoes(e.clientX, e.clientY, 5);
   }
 });
 
 /* =========================================================
-   RASTRO DE BORBOLETAS (mouse / toque)
+   RASTRO DE BORBOLETAS (mouse sem clicar / toque / clique)
    ========================================================= */
 const BORBOLETAS_RASTRO = [
   { emoji: '🦋', filtro: 'none' },
@@ -908,20 +911,24 @@ const BORBOLETAS_RASTRO = [
   { emoji: '🦋', filtro: 'hue-rotate(-24deg) brightness(1.12)' },
   { emoji: '🦋', filtro: 'grayscale(1) brightness(1.38)' },
 ];
-const MAX_BORBOLETAS_RASTRO = 34;
+const MAX_BORBOLETAS_RASTRO = 60;
 const rastroEl = $('#rastroBorboletas');
 let ultimoRastroX = -999;
 let ultimoRastroY = -999;
 let ultimoRastroMs = 0;
+let ultimoToqueTapMs = 0;
+let toqueMoveu = false;
 let indiceBorboleta = 0;
 
-function criarBorboletaRastro(x, y) {
-  if (!rastroEl || prefereMovimentoReduzido()) return;
+function criarBorboletaRastro(x, y, { forcar = false, dispersao = 0 } = {}) {
+  if (!rastroEl || !Number.isFinite(x) || !Number.isFinite(y)) return;
 
   const agora = Date.now();
-  const dx = x - ultimoRastroX;
-  const dy = y - ultimoRastroY;
-  if (agora - ultimoRastroMs < 32 || dx * dx + dy * dy < 324) return;
+  if (!forcar) {
+    const dx = x - ultimoRastroX;
+    const dy = y - ultimoRastroY;
+    if (agora - ultimoRastroMs < 18 || dx * dx + dy * dy < 36) return;
+  }
 
   ultimoRastroX = x;
   ultimoRastroY = y;
@@ -934,43 +941,108 @@ function criarBorboletaRastro(x, y) {
   const modelo = BORBOLETAS_RASTRO[indiceBorboleta % BORBOLETAS_RASTRO.length];
   indiceBorboleta++;
 
+  const duracao = Math.round(820 + Math.random() * 340);
+  const rotInicial = Math.round(Math.random() * 40 - 20);
+  const rotMeio = rotInicial + Math.round(Math.random() * 24 - 12);
+  const rotFinal = rotInicial + Math.round(Math.random() * 48 - 24);
+  const escala = (0.95 + Math.random() * 0.45).toFixed(2);
+  const moveX = (Math.random() * 2 - 1) * (34 + dispersao);
+  const moveY = -18 - Math.random() * (44 + dispersao);
+
   const borboleta = document.createElement('span');
   borboleta.className = 'borboleta-rastro';
   borboleta.textContent = modelo.emoji;
-  borboleta.style.fontSize = `${16 + Math.random() * 12}px`;
+  borboleta.style.left = `${x}px`;
+  borboleta.style.top = `${y}px`;
+  borboleta.style.fontSize = `${18 + Math.random() * 12}px`;
   if (modelo.filtro !== 'none') {
     borboleta.style.filter = modelo.filtro;
   }
 
-  const duracao = Math.round(780 + Math.random() * 340);
-  borboleta.style.setProperty('--x', `${x}px`);
-  borboleta.style.setProperty('--y', `${y}px`);
-  borboleta.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 44}px`);
-  borboleta.style.setProperty('--dy', `${-24 - Math.random() * 46}px`);
-  borboleta.style.setProperty('--rot', `${Math.round(Math.random() * 44 - 22)}deg`);
-  borboleta.style.setProperty('--giro', `${Math.round(Math.random() * 40 - 20)}deg`);
-  borboleta.style.setProperty('--escala', (0.95 + Math.random() * 0.45).toFixed(2));
+  const tfInicio = `translate(-50%, -50%) scale(0.7) rotate(${rotInicial}deg)`;
+  const tfMeio = `translate(-50%, -50%) translate3d(${(moveX * 0.4).toFixed(1)}px, ${(moveY * 0.4).toFixed(1)}px, 0) scale(${escala}) rotate(${rotMeio}deg)`;
+  const tfFim = `translate(-50%, -50%) translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, 0) scale(0.45) rotate(${rotFinal}deg)`;
+
+  borboleta.style.opacity = '0.96';
+  borboleta.style.transform = tfInicio;
   borboleta.style.setProperty('--duracao', `${duracao}ms`);
+  rastroEl.appendChild(borboleta);
 
   const remover = () => borboleta.remove();
-  borboleta.addEventListener('animationend', remover, { once: true });
-  setTimeout(remover, duracao + 120);
+  if (typeof borboleta.animate === 'function') {
+    const anim = borboleta.animate(
+      [
+        { opacity: 0.96, transform: tfInicio, offset: 0 },
+        { opacity: 1, transform: tfMeio, offset: 0.35 },
+        { opacity: 0, transform: tfFim, offset: 1 },
+      ],
+      { duration: duracao, easing: 'ease-out', fill: 'forwards' }
+    );
+    anim.onfinish = remover;
+  } else {
+    void borboleta.offsetWidth;
+    requestAnimationFrame(() => {
+      borboleta.style.transform = tfFim;
+      borboleta.style.opacity = '0';
+    });
+  }
 
-  rastroEl.appendChild(borboleta);
+  setTimeout(remover, duracao + 120);
 }
 
-document.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  criarBorboletaRastro(e.clientX, e.clientY);
-});
+function explosaoBorboletas(x, y, qtd) {
+  for (let i = 0; i < qtd; i++) {
+    criarBorboletaRastro(x, y, { forcar: true, dispersao: 32 });
+  }
+}
 
-document.addEventListener(
+window.addEventListener(
+  'pointermove',
+  e => {
+    criarBorboletaRastro(e.clientX, e.clientY);
+  },
+  { capture: true, passive: true }
+);
+
+window.addEventListener(
+  'mousemove',
+  e => {
+    criarBorboletaRastro(e.clientX, e.clientY);
+  },
+  { capture: true, passive: true }
+);
+
+window.addEventListener(
+  'touchstart',
+  e => {
+    toqueMoveu = false;
+    const toque = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+    if (toque) criarBorboletaRastro(toque.clientX, toque.clientY, { forcar: true });
+  },
+  { capture: true, passive: true }
+);
+
+window.addEventListener(
   'touchmove',
   e => {
-    const toque = e.touches && e.touches[0];
+    toqueMoveu = true;
+    const toque = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
     if (toque) criarBorboletaRastro(toque.clientX, toque.clientY);
   },
-  { passive: true }
+  { capture: true, passive: true }
+);
+
+window.addEventListener(
+  'touchend',
+  e => {
+    if (toqueMoveu) return;
+    const toque = e.changedTouches && e.changedTouches[0];
+    if (toque) {
+      ultimoToqueTapMs = Date.now();
+      explosaoBorboletas(toque.clientX, toque.clientY, 2);
+    }
+  },
+  { capture: true, passive: true }
 );
 
 let observadorRevelar = null;
