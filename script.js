@@ -897,6 +897,82 @@ document.addEventListener('click', e => {
   }
 });
 
+/* =========================================================
+   RASTRO DE BORBOLETAS (mouse / toque)
+   ========================================================= */
+const BORBOLETAS_RASTRO = [
+  { emoji: '🦋', filtro: 'none' },
+  { emoji: '🦋', filtro: 'hue-rotate(34deg) saturate(1.15)' },
+  { emoji: '🦋', filtro: 'hue-rotate(72deg) saturate(1.1)' },
+  { emoji: '🦋', filtro: 'hue-rotate(118deg) brightness(1.08)' },
+  { emoji: '🦋', filtro: 'hue-rotate(-24deg) brightness(1.12)' },
+  { emoji: '🦋', filtro: 'grayscale(1) brightness(1.38)' },
+];
+const MAX_BORBOLETAS_RASTRO = 34;
+const rastroEl = $('#rastroBorboletas');
+let ultimoRastroX = -999;
+let ultimoRastroY = -999;
+let ultimoRastroMs = 0;
+let indiceBorboleta = 0;
+
+function criarBorboletaRastro(x, y) {
+  if (!rastroEl || prefereMovimentoReduzido()) return;
+
+  const agora = Date.now();
+  const dx = x - ultimoRastroX;
+  const dy = y - ultimoRastroY;
+  if (agora - ultimoRastroMs < 32 || dx * dx + dy * dy < 324) return;
+
+  ultimoRastroX = x;
+  ultimoRastroY = y;
+  ultimoRastroMs = agora;
+
+  while (rastroEl.children.length >= MAX_BORBOLETAS_RASTRO) {
+    rastroEl.firstElementChild?.remove();
+  }
+
+  const modelo = BORBOLETAS_RASTRO[indiceBorboleta % BORBOLETAS_RASTRO.length];
+  indiceBorboleta++;
+
+  const borboleta = document.createElement('span');
+  borboleta.className = 'borboleta-rastro';
+  borboleta.textContent = modelo.emoji;
+  borboleta.style.fontSize = `${16 + Math.random() * 12}px`;
+  if (modelo.filtro !== 'none') {
+    borboleta.style.filter = modelo.filtro;
+  }
+
+  const duracao = Math.round(780 + Math.random() * 340);
+  borboleta.style.setProperty('--x', `${x}px`);
+  borboleta.style.setProperty('--y', `${y}px`);
+  borboleta.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 44}px`);
+  borboleta.style.setProperty('--dy', `${-24 - Math.random() * 46}px`);
+  borboleta.style.setProperty('--rot', `${Math.round(Math.random() * 44 - 22)}deg`);
+  borboleta.style.setProperty('--giro', `${Math.round(Math.random() * 40 - 20)}deg`);
+  borboleta.style.setProperty('--escala', (0.95 + Math.random() * 0.45).toFixed(2));
+  borboleta.style.setProperty('--duracao', `${duracao}ms`);
+
+  const remover = () => borboleta.remove();
+  borboleta.addEventListener('animationend', remover, { once: true });
+  setTimeout(remover, duracao + 120);
+
+  rastroEl.appendChild(borboleta);
+}
+
+document.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  criarBorboletaRastro(e.clientX, e.clientY);
+});
+
+document.addEventListener(
+  'touchmove',
+  e => {
+    const toque = e.touches && e.touches[0];
+    if (toque) criarBorboletaRastro(toque.clientX, toque.clientY);
+  },
+  { passive: true }
+);
+
 let observadorRevelar = null;
 
 function iniciarRevelar() {

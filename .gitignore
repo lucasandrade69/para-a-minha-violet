@@ -1,6 +1,9 @@
 # Originais em alta resolução e formatos HEIC (não precisam subir para o GitHub Pages)
 fotos/
 
+# QR Code gerado para impressão/compartilhamento
+qrcode-*.png
+
 # Arquivos temporários do sistema operacional
 Thumbs.db
 Desktop.ini
