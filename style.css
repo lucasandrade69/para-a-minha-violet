@@ -27,7 +27,10 @@ a,
 .polaroid,
 .envelope,
 .pote,
-.pill-nav {
+.pill-nav,
+.filtro-btn,
+.opcao-encontro,
+.selo-destaque {
   touch-action: manipulation;
 }
 
@@ -562,6 +565,46 @@ section {
   }
 }
 
+/* Filtros por ano no varal */
+.filtros-galeria {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: -18px auto 26px;
+  max-width: 760px;
+}
+
+.filtro-btn {
+  border: 1.5px solid var(--azul-claro);
+  background: rgba(255, 253, 248, 0.9);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.filtro-btn:hover {
+  background: var(--azul-bebe);
+  border-color: var(--azul-medio);
+}
+
+.filtro-btn:active {
+  transform: scale(0.95);
+}
+
+.filtro-btn.ativo,
+.filtro-btn.ativo:hover {
+  background: linear-gradient(135deg, var(--azul), var(--azul-medio));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 111, 216, 0.28);
+}
+
 /* VARAL DE FOTOS */
 .varal {
   position: relative;
@@ -684,6 +727,29 @@ section {
   margin-bottom: 22px;
   box-shadow: 0 6px 16px rgba(59, 111, 216, 0.3);
   z-index: 2;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.selo-destaque:hover {
+  transform: scale(1.04);
+}
+
+.selo-segredo {
+  font-family: 'Caveat', cursive;
+  font-size: 1.35rem;
+  color: var(--azul-escuro);
+  margin: -10px 0 18px;
+  min-height: 1.5em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s, transform 0.35s;
+}
+
+.selo-segredo.visivel {
+  opacity: 1;
+  transform: none;
 }
 
 .polaroid.destaque {
@@ -1121,6 +1187,21 @@ section {
   animation: aparecer 0.6s ease;
 }
 
+.bilhete-texto {
+  display: block;
+}
+
+.bilhete-contador {
+  display: block;
+  margin-top: 8px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--azul);
+  opacity: 0.82;
+}
+
 /* PEDIDO */
 #pedido .caixa {
   background: var(--branco);
@@ -1239,14 +1320,70 @@ section {
   padding: 20px 26px;
   display: inline-block;
   border: 2px dashed var(--azul-medio);
-  margin-bottom: 26px;
-  transform: rotate(-2deg);
+  margin-bottom: 22px;
+  transform: rotate(-1.5deg);
+  max-width: min(460px, 94vw);
 }
 
 #final .ingresso b {
   font-family: 'Dancing Script', cursive;
   font-size: 1.8rem;
   color: var(--azul);
+}
+
+.resumo-plano {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+
+.opcoes-encontro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.opcao-encontro {
+  border: 1.5px solid var(--azul-claro);
+  background: var(--azul-bebe);
+  color: var(--azul-escuro);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.opcao-encontro:hover {
+  background: var(--azul-claro);
+}
+
+.opcao-encontro.ativo,
+.opcao-encontro.ativo:hover {
+  background: linear-gradient(135deg, var(--azul), var(--azul-medio));
+  border-color: transparent;
+  color: #fff;
+}
+
+.acoes-final {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.botao.whatsapp {
+  background: linear-gradient(135deg, #1f9d55, #34c771);
+  box-shadow: 0 6px 16px rgba(31, 157, 85, 0.35);
+}
+
+.botao.whatsapp:hover {
+  box-shadow: 0 10px 22px rgba(31, 157, 85, 0.45);
 }
 
 .confete {
@@ -1280,14 +1417,88 @@ section {
   }
 }
 
-/* botão de música (mudo / com som) */
-#musica {
+/* botão voltar ao topo */
+#btnTopo {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: calc(18px + env(safe-area-inset-left));
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--azul-claro);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--azul-escuro);
+  box-shadow: var(--sombra);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.25s, visibility 0.25s, transform 0.25s;
+}
+
+#btnTopo.visivel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+#btnTopo:hover {
+  transform: translateY(-2px);
+}
+
+#btnTopo:active {
+  transform: scale(0.94);
+}
+
+/* controle de música (mudo / com som + etiqueta discreta) */
+.musica-controle {
   position: fixed;
   bottom: calc(18px + env(safe-area-inset-bottom));
   right: calc(18px + env(safe-area-inset-right));
   z-index: 40;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.musica-controle.visivel {
+  display: flex;
+}
+
+.etiqueta-musica {
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--azul-escuro);
+  border: 1.5px solid var(--azul-claro);
+  box-shadow: var(--sombra);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: max-width 0.35s ease, opacity 0.3s ease, padding 0.3s ease;
+}
+
+.musica-controle.mostrar-etiqueta .etiqueta-musica,
+.musica-controle:hover .etiqueta-musica {
+  max-width: min(260px, 65vw);
+  padding: 8px 14px;
+  opacity: 1;
+}
+
+#musica {
   width: 52px;
   height: 52px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--azul-claro);
   background: #fff;
@@ -1371,12 +1582,21 @@ footer {
   .envelope:hover {
     transform: none;
   }
-  #musica:hover {
+  #musica:hover,
+  #btnTopo:hover,
+  .selo-destaque:hover {
     transform: none;
   }
   .pill-nav:not(.ativo):not(.voltar):hover {
     background: transparent;
     color: var(--texto);
+  }
+  .filtro-btn:not(.ativo):hover {
+    background: rgba(255, 253, 248, 0.9);
+    border-color: var(--azul-claro);
+  }
+  .opcao-encontro:not(.ativo):hover {
+    background: var(--azul-bebe);
   }
   .pill-nav.voltar:hover {
     background: var(--azul-bebe);
@@ -1739,6 +1959,19 @@ footer {
     width: 46px;
     height: 46px;
     font-size: 1.2rem;
+  }
+  #btnTopo {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+  }
+  .filtros-galeria {
+    gap: 6px;
+    margin-top: -12px;
+  }
+  .filtro-btn {
+    font-size: 0.78rem;
+    padding: 6px 11px;
   }
   footer {
     padding-bottom: calc(60px + env(safe-area-inset-bottom));

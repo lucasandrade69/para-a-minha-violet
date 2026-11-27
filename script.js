@@ -6,9 +6,15 @@ const CONFIG = {
   // nomes que mostram a mensagem "seu nome nas cartas"
   nomesCartas: ['hylary', 'hilary', 'ayla', 'helery', 'hylary helery'],
 
-  // Música de fundo via YouTube (ID do vídeo e volume em %)
+  // Música de fundo via YouTube (ID do vídeo, título exibido na etiqueta e volume em %)
   youtubeVideoId: '6PVfroghwYg',
+  youtubeTitulo: 'Claire George — Where Do You Go?',
   musicaVolume: 45,
+
+  // Opcional: seu número no WhatsApp com DDI+DDD (ex.: '5511999999999').
+  // Se deixar vazio '', abre o WhatsApp para ela escolher o contato com a mensagem pronta.
+  whatsapp: '',
+  opcoesEncontro: ['Jantar 🍝', 'Cinema 🍿', 'Sorvete 🍨', 'Você escolhe ✨'],
 
   // Data de nascimento dela (ano, mês-1, dia): 17/11/2005
   dataInicio: new Date(2005, 10, 17, 0, 0, 0),
@@ -85,6 +91,16 @@ const CONFIG = {
     'Você é a minha Violet. Só minha. 💙',
     'Seus olhos dizem coisas que nenhuma palavra consegue.',
     'Porque você existe — e isso já é muito.',
+    'O seu abraço tem o poder de desligar todos os problemas do mundo.',
+    'A forma como você ilumina qualquer lugar assim que chega.',
+    'Cada detalhe seu que eu reparo mesmo quando você acha que não notei.',
+    'Porque até os momentos simples viram lembrança boa do seu lado.',
+    'Sua voz tem o dom de acalmar meu dia inteiro.',
+    'O jeito único como você enxerga beleza nas pequenas coisas.',
+    'Porque pensar em você sempre arranca um sorriso meu do nada.',
+    'A sua presença faz qualquer lugar parecer casa.',
+    'O brilho nos seus olhos quando alguma coisa te deixa feliz.',
+    'Porque escolher você é a decisão mais fácil da minha vida. 💙',
   ],
 
   frasesNao: [
@@ -134,6 +150,19 @@ let musicaAtivada = false;
 let musicaMutada = false;
 
 const btnMusica = $('#musica');
+const musicaControleEl = $('#musicaControle');
+const etiquetaMusicaEl = $('#etiquetaMusica');
+let timerEtiquetaMusica = null;
+
+function mostrarEtiquetaMusica(texto, duracaoMs = 4500) {
+  if (!musicaControleEl || !etiquetaMusicaEl) return;
+  etiquetaMusicaEl.textContent = texto;
+  musicaControleEl.classList.add('mostrar-etiqueta');
+  clearTimeout(timerEtiquetaMusica);
+  timerEtiquetaMusica = setTimeout(() => {
+    musicaControleEl.classList.remove('mostrar-etiqueta');
+  }, duracaoMs);
+}
 
 function atualizarBotaoMusica() {
   if (!btnMusica) return;
@@ -144,6 +173,7 @@ function atualizarBotaoMusica() {
     btnMusica.setAttribute('aria-pressed', 'true');
     btnMusica.setAttribute('aria-label', 'Música indisponível neste modo');
     btnMusica.title = 'Música indisponível offline ou neste navegador';
+    if (etiquetaMusicaEl) etiquetaMusicaEl.textContent = '🔇 Música indisponível neste modo';
     return;
   }
 
@@ -154,6 +184,11 @@ function atualizarBotaoMusica() {
   const rotulo = musicaMutada ? 'Ativar som da música' : 'Silenciar música';
   btnMusica.setAttribute('aria-label', rotulo);
   btnMusica.title = rotulo;
+  if (etiquetaMusicaEl) {
+    etiquetaMusicaEl.textContent = musicaMutada
+      ? '🔇 Som silenciado'
+      : `🎵 ${CONFIG.youtubeTitulo}`;
+  }
 }
 
 function aplicarEstadoAudio() {
@@ -190,6 +225,7 @@ function alternarMudo() {
 
   musicaMutada = !musicaMutada;
   atualizarBotaoMusica();
+  mostrarEtiquetaMusica(musicaMutada ? '🔇 Som silenciado' : `🎵 ${CONFIG.youtubeTitulo}`, 3000);
   if (!ytPlayer || !ytPronto || ytErro) return;
 
   ytPlayer.setVolume(CONFIG.musicaVolume);
@@ -349,8 +385,12 @@ function entrar() {
   $('#portal').classList.add('sumir');
   document.body.classList.remove('travado');
   $('#conteudo').classList.add('visivel');
+  musicaControleEl?.classList.add('visivel');
   btnMusica?.classList.add('visivel');
   atualizarBotaoMusica();
+  if (!musicaMutada && !ytErro) {
+    mostrarEtiquetaMusica(`🎵 ${CONFIG.youtubeTitulo}`, 5000);
+  }
   if (window.history && typeof window.history.replaceState === 'function') {
     window.history.replaceState({ pagina: 'inicio' }, '', '#inicio');
   }
@@ -366,6 +406,7 @@ let transicionandoPagina = false;
 const paginaInicioEl = $('#paginaInicio');
 const paginaSurpresaEl = $('#paginaSurpresa');
 const transicaoPaginaEl = $('#transicaoPagina');
+const btnTopoEl = $('#btnTopo');
 
 function prefereMovimentoReduzido() {
   return (
@@ -382,6 +423,7 @@ function irParaPagina(destino, { atualizarHistorico = true } = {}) {
 
   transicionandoPagina = true;
   $('#lightbox')?.classList.remove('aberto');
+  if (destino !== 'surpresa') btnTopoEl?.classList.remove('visivel');
 
   const scrollAtual = window.scrollY || window.pageYOffset || 0;
   const centroY = scrollAtual + (window.innerHeight || 720) * 0.45;
@@ -458,12 +500,17 @@ function atualizarPillAtiva(idAtivo) {
 }
 
 function atualizarSecaoAtiva() {
-  if (paginaAtual !== 'surpresa' || !paginaSurpresaEl || paginaSurpresaEl.hidden) return;
+  if (paginaAtual !== 'surpresa' || !paginaSurpresaEl || paginaSurpresaEl.hidden) {
+    btnTopoEl?.classList.remove('visivel');
+    return;
+  }
 
   const docEl = document.documentElement;
   const scrollAtual = window.scrollY || window.pageYOffset || docEl.scrollTop || 0;
   const alturaVisivel = window.innerHeight || docEl.clientHeight || 0;
   const alturaTotal = docEl.scrollHeight || 0;
+
+  btnTopoEl?.classList.toggle('visivel', scrollAtual > 450);
 
   if (alturaTotal > 0 && scrollAtual + alturaVisivel >= alturaTotal - 24) {
     atualizarPillAtiva(secoesNavegacao[secoesNavegacao.length - 1]);
@@ -507,6 +554,10 @@ barraSurpresaEl?.addEventListener('click', e => {
   atualizarPillAtiva(id);
   const alvo = document.getElementById(id);
   alvo?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+btnTopoEl?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 window.addEventListener('popstate', e => {
@@ -687,32 +738,109 @@ function criarPolaroid(foto, i) {
 }
 
 const containerFotos = $('#fotos');
-TODAS_FOTOS.forEach((foto, i) => {
-  if (foto.ehDestaque) {
-    const linha = document.createElement('div');
-    linha.className = 'linha-destaque';
-    const selo = document.createElement('span');
-    selo.className = 'selo-destaque';
-    selo.textContent = '✨ Nosso momento em destaque ✨';
-    linha.append(selo, criarPolaroid(foto, i));
-    containerFotos.appendChild(linha);
-  } else {
-    containerFotos.appendChild(criarPolaroid(foto, i));
+const filtrosGaleriaEl = $('#filtrosGaleria');
+let filtroAtivo = 'todas';
+let fotosExibidas = TODAS_FOTOS;
+
+function obterAnoFoto(foto) {
+  return foto.data ? foto.data.slice(0, 4) : 'sem-data';
+}
+
+function construirFiltrosGaleria() {
+  if (!filtrosGaleriaEl) return;
+  const contagens = new Map();
+  TODAS_FOTOS.forEach(f => {
+    const chave = obterAnoFoto(f);
+    contagens.set(chave, (contagens.get(chave) || 0) + 1);
+  });
+
+  const anos = [...contagens.keys()].filter(k => k !== 'sem-data').sort();
+  const opcoes = [{ id: 'todas', rotulo: `Todas (${TODAS_FOTOS.length})` }];
+  anos.forEach(ano => opcoes.push({ id: ano, rotulo: `${ano} (${contagens.get(ano)})` }));
+  if (contagens.has('sem-data')) {
+    opcoes.push({ id: 'sem-data', rotulo: `Sem data (${contagens.get('sem-data')})` });
   }
+
+  const botoes = opcoes.map(op => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'filtro-btn' + (op.id === filtroAtivo ? ' ativo' : '');
+    btn.dataset.filtro = op.id;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(op.id === filtroAtivo));
+    btn.textContent = op.rotulo;
+    return btn;
+  });
+  filtrosGaleriaEl.replaceChildren(...botoes);
+}
+
+function renderizarGaleria(filtro = 'todas') {
+  filtroAtivo = filtro;
+  fotosExibidas =
+    filtro === 'todas'
+      ? TODAS_FOTOS
+      : TODAS_FOTOS.filter(f => obterAnoFoto(f) === filtro);
+
+  if (filtrosGaleriaEl) {
+    filtrosGaleriaEl.querySelectorAll('.filtro-btn').forEach(btn => {
+      const ativo = btn.dataset.filtro === filtro;
+      btn.classList.toggle('ativo', ativo);
+      btn.setAttribute('aria-selected', String(ativo));
+    });
+  }
+
+  const fragmento = document.createDocumentFragment();
+  fotosExibidas.forEach((foto, i) => {
+    if (foto.ehDestaque) {
+      const linha = document.createElement('div');
+      linha.className = 'linha-destaque';
+
+      const selo = document.createElement('button');
+      selo.type = 'button';
+      selo.className = 'selo-destaque';
+      selo.title = 'Toque aqui 💙';
+      selo.textContent = '✨ Nosso momento em destaque ✨';
+
+      const segredo = document.createElement('span');
+      segredo.className = 'selo-segredo';
+      segredo.textContent = 'Minha parte favorita de qualquer dia é você 💙';
+
+      selo.addEventListener('click', e => {
+        segredo.classList.toggle('visivel');
+        explosaoCoracoes(e.clientX, e.clientY, 12);
+      });
+
+      linha.append(selo, segredo, criarPolaroid(foto, i));
+      fragmento.appendChild(linha);
+    } else {
+      fragmento.appendChild(criarPolaroid(foto, i));
+    }
+  });
+
+  containerFotos.replaceChildren(fragmento);
+}
+
+construirFiltrosGaleria();
+renderizarGaleria('todas');
+
+filtrosGaleriaEl?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-filtro]');
+  if (!btn || btn.dataset.filtro === filtroAtivo) return;
+  renderizarGaleria(btn.dataset.filtro);
 });
 
 let indiceAtualLb = 0;
 function abrirLightbox(i) {
-  if (!TODAS_FOTOS.length) return;
-  indiceAtualLb = (i + TODAS_FOTOS.length) % TODAS_FOTOS.length;
-  const foto = TODAS_FOTOS[indiceAtualLb];
+  if (!fotosExibidas.length) return;
+  indiceAtualLb = (i + fotosExibidas.length) % fotosExibidas.length;
+  const foto = fotosExibidas[indiceAtualLb];
   const caixaImg = $('#lightboxImg');
   const img = criarImagemComFallback(foto.grande, foto.fallback, foto.legenda, false, () => {
     caixaImg.replaceChildren(criarPlaceholder(indiceAtualLb));
   });
   caixaImg.replaceChildren(img);
   $('#lightboxLegenda').textContent = foto.legenda;
-  $('#lightboxContador').textContent = `Foto ${indiceAtualLb + 1} de ${TODAS_FOTOS.length}`;
+  $('#lightboxContador').textContent = `Foto ${indiceAtualLb + 1} de ${fotosExibidas.length}`;
   $('#lightbox').classList.add('aberto');
 }
 
@@ -843,10 +971,21 @@ for (let i = 0; i < 22; i++) {
 let motivosRestantes = [];
 pote.addEventListener('click', e => {
   if (!motivosRestantes.length) motivosRestantes = [...CONFIG.motivos].sort(() => Math.random() - 0.5);
+  const motivo = motivosRestantes.pop();
+  const numeroAtual = CONFIG.motivos.length - motivosRestantes.length;
+
+  const textoEl = document.createElement('span');
+  textoEl.className = 'bilhete-texto';
+  textoEl.textContent = motivo;
+
+  const contadorElBilhete = document.createElement('span');
+  contadorElBilhete.className = 'bilhete-contador';
+  contadorElBilhete.textContent = `Motivo ${numeroAtual} de ${CONFIG.motivos.length} 💙`;
+
   const bilhete = $('#bilhete');
   bilhete.classList.remove('mostrar');
   void bilhete.offsetWidth;
-  bilhete.textContent = motivosRestantes.pop();
+  bilhete.replaceChildren(textoEl, contadorElBilhete);
   bilhete.classList.add('mostrar');
   explosaoCoracoes(e.clientX, e.clientY, 8);
 });
@@ -884,8 +1023,45 @@ btnNao.addEventListener(
   { passive: false }
 );
 
+const opcoesEncontroEl = $('#opcoesEncontro');
+const resumoPlanoEl = $('#resumoPlano');
+const btnWhatsappEl = $('#btnWhatsapp');
+let planoSelecionado = '';
+
+function atualizarLinkWhatsapp() {
+  if (!btnWhatsappEl) return;
+  const numero = String(CONFIG.whatsapp || '').replace(/\D/g, '');
+  const base = numero ? `https://wa.me/${numero}` : 'https://wa.me/';
+  const texto = planoSelecionado
+    ? `Oi! Eu aceitei o convite 💙🎟️ E quero: ${planoSelecionado}`
+    : 'Oi! Eu aceitei o convite para sair com você 💙🎟️';
+  btnWhatsappEl.href = `${base}?text=${encodeURIComponent(texto)}`;
+}
+
+if (opcoesEncontroEl && Array.isArray(CONFIG.opcoesEncontro)) {
+  const botoesPlano = CONFIG.opcoesEncontro.map(opcao => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opcao-encontro';
+    btn.textContent = opcao;
+    btn.addEventListener('click', e => {
+      planoSelecionado = opcao;
+      opcoesEncontroEl.querySelectorAll('.opcao-encontro').forEach(b => {
+        b.classList.toggle('ativo', b === btn);
+      });
+      if (resumoPlanoEl) resumoPlanoEl.textContent = `Plano escolhido: ${opcao}`;
+      atualizarLinkWhatsapp();
+      explosaoCoracoes(e.clientX, e.clientY, 6);
+    });
+    return btn;
+  });
+  opcoesEncontroEl.replaceChildren(...botoesPlano);
+}
+atualizarLinkWhatsapp();
+
 let estrelasCriadas = false;
 btnSim.addEventListener('click', () => {
+  atualizarLinkWhatsapp();
   const f = $('#final');
   f.classList.add('ativo');
   document.body.classList.add('travado');

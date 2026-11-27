@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Quicksand:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body class="travado">
 
@@ -72,6 +72,7 @@
       <section id="galeria">
         <h2 class="titulo-secao revelar">Nosso varal de memórias</h2>
         <p class="subtitulo revelar">Cada foto aqui guarda um pedacinho de você. Toque em uma para ver de pertinho.</p>
+        <div class="filtros-galeria revelar" id="filtrosGaleria" role="tablist" aria-label="Filtrar fotos por período"></div>
         <div class="varal">
           <div class="fotos" id="fotos"></div>
         </div>
@@ -151,18 +152,29 @@
         🎟️ <b>Ingresso para um encontro</b><br>
         <span>Válido para: Violet (Hylary Helery)</span><br>
         <small>Acompanhante: alguém completamente apaixonado</small>
-      </div><br>
-      <button class="botao claro" type="button" id="btnVoltar">Ver tudo de novo ↺</button>
+        <div class="resumo-plano" id="resumoPlano">Escolha o nosso plano:</div>
+        <div class="opcoes-encontro" id="opcoesEncontro" role="group" aria-label="Escolha o tipo de encontro"></div>
+      </div>
+      <div class="acoes-final">
+        <a class="botao whatsapp" id="btnWhatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Confirmar no WhatsApp 💬</a>
+        <button class="botao claro" type="button" id="btnVoltar">Ver tudo de novo ↺</button>
+      </div>
     </div>
   </div>
+
+  <!-- Voltar ao topo (página da surpresa) -->
+  <button id="btnTopo" type="button" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
 
   <!-- Música via YouTube IFrame API (iniciada ao digitar "violet") + botão de mudo -->
   <div id="ytPlayerHost" class="yt-player-host" aria-hidden="true">
     <div id="ytPlayer"></div>
   </div>
-  <button id="musica" type="button" title="Silenciar música" aria-label="Silenciar música" aria-pressed="false">🔊</button>
+  <div id="musicaControle" class="musica-controle">
+    <span id="etiquetaMusica" class="etiqueta-musica" aria-live="polite">🎵 Claire George — Where Do You Go?</span>
+    <button id="musica" type="button" title="Silenciar música" aria-label="Silenciar música" aria-pressed="false">🔊</button>
+  </div>
 
   <script src="fotos-web/fotos.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
