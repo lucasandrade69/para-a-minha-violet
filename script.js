@@ -366,7 +366,6 @@ let transicionandoPagina = false;
 const paginaInicioEl = $('#paginaInicio');
 const paginaSurpresaEl = $('#paginaSurpresa');
 const transicaoPaginaEl = $('#transicaoPagina');
-const transicaoTextoEl = $('#transicaoTexto');
 
 function prefereMovimentoReduzido() {
   return (
@@ -384,14 +383,13 @@ function irParaPagina(destino, { atualizarHistorico = true } = {}) {
   transicionandoPagina = true;
   $('#lightbox')?.classList.remove('aberto');
 
-  if (transicaoTextoEl) {
-    transicaoTextoEl.textContent =
-      destino === 'surpresa' ? 'Preparando a surpresa...' : 'Voltando ao início...';
-  }
+  const scrollAtual = window.scrollY || window.pageYOffset || 0;
+  const centroY = scrollAtual + (window.innerHeight || 720) * 0.45;
+  origemEl.style.transformOrigin = `50% ${Math.round(centroY)}px`;
 
   const reduzido = prefereMovimentoReduzido();
-  const atrasoTroca = reduzido ? 30 : 380;
-  const atrasoFim = reduzido ? 60 : 620;
+  const atrasoTroca = reduzido ? 25 : 410;
+  const atrasoFim = reduzido ? 50 : 560;
 
   origemEl.classList.add('saindo');
   transicaoPaginaEl?.classList.add('ativa');
@@ -399,15 +397,19 @@ function irParaPagina(destino, { atualizarHistorico = true } = {}) {
   setTimeout(() => {
     origemEl.hidden = true;
     origemEl.classList.remove('pagina-ativa', 'saindo');
+    origemEl.style.transformOrigin = '';
 
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    destinoEl.style.transformOrigin = '50% 45vh';
     destinoEl.hidden = false;
     destinoEl.classList.add('pagina-ativa', 'entrando');
     paginaAtual = destino;
 
-    window.scrollTo({ top: 0, behavior: 'auto' });
     iniciarRevelar();
 
     if (destino === 'surpresa') {
+      atualizarPillAtiva('galeria');
       explosaoCoracoes(window.innerWidth / 2, window.innerHeight / 3, 14);
     }
 
@@ -419,6 +421,7 @@ function irParaPagina(destino, { atualizarHistorico = true } = {}) {
 
     setTimeout(() => {
       destinoEl.classList.remove('entrando');
+      destinoEl.style.transformOrigin = '';
       transicionandoPagina = false;
     }, atrasoFim);
   }, atrasoTroca);
@@ -433,10 +436,76 @@ $('#btnVoltarInicio')?.addEventListener('click', () => {
   irParaPagina('inicio');
 });
 
-$('#barraSurpresa')?.addEventListener('click', e => {
+const barraSurpresaEl = $('#barraSurpresa');
+const secoesNavegacao = ['galeria', 'carta', 'lembrancas', 'pedido'];
+const botoesSecao = {};
+if (barraSurpresaEl) {
+  secoesNavegacao.forEach(id => {
+    const btn = barraSurpresaEl.querySelector(`[data-secao="${id}"]`);
+    if (btn) botoesSecao[id] = btn;
+  });
+}
+
+function atualizarPillAtiva(idAtivo) {
+  secoesNavegacao.forEach(id => {
+    const btn = botoesSecao[id];
+    if (!btn) return;
+    const ativo = id === idAtivo;
+    btn.classList.toggle('ativo', ativo);
+    if (ativo) btn.setAttribute('aria-current', 'location');
+    else btn.removeAttribute('aria-current');
+  });
+}
+
+function atualizarSecaoAtiva() {
+  if (paginaAtual !== 'surpresa' || !paginaSurpresaEl || paginaSurpresaEl.hidden) return;
+
+  const docEl = document.documentElement;
+  const scrollAtual = window.scrollY || window.pageYOffset || docEl.scrollTop || 0;
+  const alturaVisivel = window.innerHeight || docEl.clientHeight || 0;
+  const alturaTotal = docEl.scrollHeight || 0;
+
+  if (alturaTotal > 0 && scrollAtual + alturaVisivel >= alturaTotal - 24) {
+    atualizarPillAtiva(secoesNavegacao[secoesNavegacao.length - 1]);
+    return;
+  }
+
+  const barraRect = barraSurpresaEl ? barraSurpresaEl.getBoundingClientRect() : null;
+  const linhaRef = Math.max(
+    (barraRect ? barraRect.bottom : 60) + 48,
+    alturaVisivel * 0.32
+  );
+
+  let secaoAtiva = secoesNavegacao[0];
+  for (const id of secoesNavegacao) {
+    const sec = document.getElementById(id);
+    if (!sec) continue;
+    if (sec.getBoundingClientRect().top <= linhaRef) {
+      secaoAtiva = id;
+    }
+  }
+  atualizarPillAtiva(secaoAtiva);
+}
+
+let scrollSpyAgendado = false;
+function agendarScrollSpy() {
+  if (scrollSpyAgendado || paginaAtual !== 'surpresa') return;
+  scrollSpyAgendado = true;
+  requestAnimationFrame(() => {
+    scrollSpyAgendado = false;
+    atualizarSecaoAtiva();
+  });
+}
+
+window.addEventListener('scroll', agendarScrollSpy, { passive: true });
+window.addEventListener('resize', agendarScrollSpy, { passive: true });
+
+barraSurpresaEl?.addEventListener('click', e => {
   const botao = e.target.closest('[data-secao]');
   if (!botao) return;
-  const alvo = document.getElementById(botao.dataset.secao);
+  const id = botao.dataset.secao;
+  atualizarPillAtiva(id);
+  const alvo = document.getElementById(id);
   alvo?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 

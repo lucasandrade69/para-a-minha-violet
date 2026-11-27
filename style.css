@@ -276,34 +276,53 @@ main.visivel {
   display: block;
 }
 
-/* ---------- PÁGINAS E TRANSIÇÃO ANIMADA ---------- */
+/* ---------- PÁGINAS E TRANSIÇÃO MINIMALISTA REVERSA ---------- */
 .pagina {
   width: 100%;
-  transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 45vh;
 }
 
 .pagina[hidden] {
   display: none;
 }
 
+.pagina.saindo,
+.pagina.entrando {
+  will-change: transform, opacity, filter;
+}
+
 .pagina.saindo {
-  opacity: 0;
-  transform: translateY(-18px) scale(0.985);
   pointer-events: none;
+  animation: sairPaginaParaDentro 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .pagina.entrando {
-  animation: entrarPagina 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: entrarPaginaDeDentro 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes entrarPagina {
+@keyframes sairPaginaParaDentro {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.86);
+    filter: blur(6px);
+  }
+}
+
+@keyframes entrarPaginaDeDentro {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.985);
+    transform: scale(0.86);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
+    filter: blur(0);
   }
 }
 
@@ -311,14 +330,10 @@ main.visivel {
   position: fixed;
   inset: 0;
   z-index: 55;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  background: radial-gradient(circle at 50% 45%, #f5f9ff 0%, #dbe8ff 52%, #bdd3ff 100%);
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(207, 224, 255, 0.28) 52%, transparent 82%);
   transition: opacity 0.38s ease, visibility 0.38s ease;
 }
 
@@ -326,31 +341,6 @@ main.visivel {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-}
-
-.transicao-conteudo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  text-align: center;
-  transform: translateY(12px) scale(0.94);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.transicao-pagina.ativa .transicao-conteudo {
-  transform: translateY(0) scale(1);
-}
-
-.transicao-icone {
-  font-size: 3rem;
-  animation: batida 1.2s infinite;
-}
-
-.transicao-texto {
-  font-family: 'Caveat', cursive;
-  font-size: clamp(1.7rem, 5vw, 2.3rem);
-  color: var(--azul-escuro);
 }
 
 /* Barra de navegação da página da surpresa */
@@ -389,7 +379,7 @@ main.visivel {
   padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, transform 0.2s;
 }
 
 .pill-nav:hover {
@@ -401,14 +391,22 @@ main.visivel {
   transform: scale(0.95);
 }
 
-.pill-nav.voltar {
+.pill-nav.ativo,
+.pill-nav.ativo:hover {
   background: linear-gradient(135deg, var(--azul), var(--azul-medio));
   color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 111, 216, 0.32);
+}
+
+.pill-nav.voltar {
+  background: var(--azul-bebe);
+  color: var(--azul-escuro);
+  border: 1.5px solid var(--azul-claro);
 }
 
 .pill-nav.voltar:hover {
-  background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
-  color: #fff;
+  background: var(--azul-claro);
+  color: var(--azul-escuro);
 }
 
 section {
@@ -1376,13 +1374,13 @@ footer {
   #musica:hover {
     transform: none;
   }
-  .pill-nav:hover {
+  .pill-nav:not(.ativo):not(.voltar):hover {
     background: transparent;
     color: var(--texto);
   }
   .pill-nav.voltar:hover {
-    background: linear-gradient(135deg, var(--azul), var(--azul-medio));
-    color: #fff;
+    background: var(--azul-bebe);
+    color: var(--azul-escuro);
   }
   .botao:active {
     transform: scale(0.95);
@@ -1849,13 +1847,11 @@ footer {
   .polaroid,
   .cadeado,
   .seta,
-  .transicao-icone,
   #musica {
     animation: none;
   }
   .pagina,
-  .transicao-pagina,
-  .transicao-conteudo {
+  .transicao-pagina {
     transition-duration: 0.01ms;
     animation: none;
   }
